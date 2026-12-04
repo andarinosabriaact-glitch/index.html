@@ -1,1 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusSwap — Student School Supply Exchange Platform</title>
+  <style>
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+    }
 
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #243247;
+      line-height: 1.45;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 100vh;
+      background: #142b4a;
+      color: #ffffff;
+      padding: 24px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: bold;
+      padding: 8px 10px;
+      margin-bottom: 24px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      color: #55d6c2;
+    }
+
+    .nav {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 0;
+      background: none;
+      color: #d5e2f2;
+      text-align: left;
+      border-radius: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav:hover,
+    .nav.active {
+      background: #24466e;
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 14px;
+      font-size: 12px;
+      color: #b7cae0;
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    /* Main Content Area */
+    .main {
+      margin-left: 240px;
+      padding: 28px 30px;
+      min-height: 100vh;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .top h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #142b4a;
+    }
+
+    .muted {
+      color: #718096;
+      font-size: 13px;
+      margin: 5px 0 0;
+    }
+
+    .panel {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(27, 54, 80, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .panel h3 {
+      margin: 0 0 8px;
+      color: #142b4a;
+    }
+
+    /* Stat Cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(27, 54, 80, 0.06);
+    }
+
+    .stat p {
+      color: #718096;
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat h2 {
+      margin: 0;
+      font-size: 28px;
+      color: #183b61;
+    }
+
+    /* Buttons & Badges */
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .primary {
+      background: #167caa;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .primary:hover {
+      background: #105f86;
+    }
+
+    .secondary {
+      background: #eef2f7;
+      color: #243247;
+      border: 0;
+      padding: 10px 15px;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .secondary:hover {
+      background: #dfe6ef;
+    }
+
+    .danger {
+      background: #ffe9e9;
+      color: #c03939;
+      border: 0;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .danger:hover {
+      background: #ffd4d4;
+    }
+
+    .edit {
+      background: #e5f3ff;
+      color: #176b9c;
+      border: 0;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .edit:hover {
+      background: #cce7ff;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e1f6ef;
+      color: #18835f;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag.reserved {
+      background: #fff4d8;
+      color: #9a6700;
+    }
+
+    .tag.swapped,
+    .tag.completed,
+    .tag.accepted {
+      background: #e2e8ff;
+      color: #27439c;
+    }
+
+    .tag.declined {
+      background: #ffe9e9;
+      color: #c03939;
+    }
+
+    /* Tables & Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 660px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid #edf0f4;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      color: #64748b;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: #8190a4;
+    }
+
+    /* Form & Modal Styles */
+    input,
+    select,
+    textarea {
+      padding: 10px 11px;
+      border: 1px solid #dce3eb;
+      border-radius: 7px;
+      width: 100%;
+      font-size: 14px;
+      font-family: inherit;
+      margin: 5px 0 12px;
+      background: #ffffff;
+      color: #243247;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #4a596d;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full-col {
+      grid-column: 1 / -1;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 13px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-box h2 {
+      margin: 0 0 14px;
+      color: #142b4a;
+      font-size: 20px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Alert / Toast Banner inside Main Area */
+    .notice {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #e1f6ef;
+      color: #146c4e;
+      border: 1px solid #b8ebd9;
+    }
+
+    .notice.show {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notice.error {
+      background: #ffe9e9;
+      color: #a82828;
+      border-color: #f7c7c7;
+    }
+
+    .notice button {
+      background: none;
+      border: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: inherit;
+      padding: 0 4px;
+    }
+
+    /* Report Summary Grid */
+    .report-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .report-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    .app-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid #dde5ef;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 850px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 14px;
+      }
+
+      .brand {
+        margin: 0 0 10px;
+      }
+
+      .nav-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav {
+        width: auto;
+        margin: 0;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      .sidebar-footer {
+        margin-top: 12px;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 18px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid,
+      .report-list {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        gap: 10px;
+      }
+
+      .stat {
+        padding: 14px;
+      }
+    }
+
+    @media print {
+      .sidebar,
+      .top button,
+      .filters,
+      .actions,
+      .notice,
+      .no-print {
+        display: none !important;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 0;
+      }
+
+      .panel,
+      .stat {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">⇄ Campus<span>Swap</span></div>
+      <div class="nav-group">
+        <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav" data-page="listings">▤ Supply Listings</button>
+        <button class="nav" data-page="students">♙ Students</button>
+        <button class="nav" data-page="requests">▣ Swap Requests</button>
+        <button class="nav" data-page="reports">▥ Reports</button>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <strong>Group Team</strong>
+      Andarino Sabria<br>
+      Busa Jolina<br>
+      Dempas Jenny
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="top">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p class="muted">Web-Based Student School Supply Exchange Platform</p>
+      </div>
+      <div class="actions">
+        <button class="secondary no-print" type="button" onclick="resetSeedData()">Reset Sample Data</button>
+        <div id="today" class="muted" style="margin:0;font-weight:600;"></div>
+      </div>
+    </header>
+
+    <!-- Feedback Notice Banner -->
+    <div id="notice" class="notice" role="status">
+      <span id="noticeText"></span>
+      <button type="button" onclick="hideNotice()" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="dashboard" class="section active">
+      <div class="stats">
+        <div class="stat">
+          <p>Supply Listings</p>
+          <h2 id="listingCount">0</h2>
+        </div>
+        <div class="stat">
+          <p>Registered Students</p>
+          <h2 id="studentCount">0</h2>
+        </div>
+        <div class="stat">
+          <p>Swap Requests</p>
+          <h2 id="requestCount">0</h2>
+        </div>
+        <div class="stat">
+          <p>Pending Swaps</p>
+          <h2 id="pendingCount">0</h2>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Welcome to CampusSwap</h3>
+        <p class="muted">
+          Browse, post, edit, and manage secondhand school supplies—such as scientific calculators, textbooks, drafting kits, and lab coats—for peer-to-peer swap, donation, or low-cost student exchange.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="top" style="margin-bottom:12px;">
+          <div>
+            <h3>Recent Swap Activity</h3>
+            <p class="muted">Latest exchange proposals across campus</p>
+          </div>
+          <button class="primary no-print" type="button" onclick="openForm('requests')">+ New Swap Request</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supply Item</th>
+                <th>Requester</th>
+                <th>Offered Item</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentRequests"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUPPLY LISTINGS SECTION -->
+    <section id="listings" class="section">
+      <div class="panel">
+        <div class="top">
+          <div>
+            <h3>School Supply Listings</h3>
+            <p class="muted">Create, search, filter, update, and delete campus supply items</p>
+          </div>
+          <button class="primary" type="button" onclick="openForm('listings')">+ Add Listing</button>
+        </div>
+
+        <div class="filters">
+          <input id="listingSearch" type="text" placeholder="Search by title, description, or pickup spot..." oninput="renderListings()">
+          <select id="categoryFilter" onchange="renderListings()">
+            <option value="">All Categories</option>
+            <option value="Calculators & Electronics">Calculators &amp; Electronics</option>
+            <option value="Textbooks & Reviewers">Textbooks &amp; Reviewers</option>
+            <option value="Art & Drafting Supplies">Art &amp; Drafting Supplies</option>
+            <option value="Laboratory Gear & Coats">Laboratory Gear &amp; Coats</option>
+            <option value="Notebooks & Stationery">Notebooks &amp; Stationery</option>
+          </select>
+          <select id="statusFilter" onchange="renderListings()">
+            <option value="">All Statuses</option>
+            <option value="Available">Available</option>
+            <option value="Reserved">Reserved</option>
+            <option value="Swapped">Swapped</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item &amp; Category</th>
+                <th>Condition &amp; Exchange</th>
+                <th>Owner &amp; Pickup</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="listingRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS SECTION -->
+    <section id="students" class="section">
+      <div class="panel">
+        <div class="top">
+          <div>
+            <h3>Student Directory</h3>
+            <p class="muted">Manage student profiles participating in supply exchanges</p>
+          </div>
+          <button class="primary" type="button" onclick="openForm('students')">+ Add Student</button>
+        </div>
+
+        <input id="studentSearch" type="text" placeholder="Search student by name, ID, or department..." oninput="renderStudents()">
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name &amp; Student ID</th>
+                <th>Department</th>
+                <th>Contact</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SWAP REQUESTS SECTION -->
+    <section id="requests" class="section">
+      <div class="panel">
+        <div class="top">
+          <div>
+            <h3>Swap &amp; Claim Requests</h3>
+            <p class="muted">Propose item swaps or free claims and update request statuses</p>
+          </div>
+          <button class="primary" type="button" onclick="openForm('requests')">+ New Swap Request</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supply Item</th>
+                <th>Requester</th>
+                <th>Offered Item &amp; Note</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS SECTION -->
+    <section id="reports" class="section">
+      <div class="panel">
+        <div class="top">
+          <div>
+            <h3>CampusSwap Summary Report</h3>
+            <p class="muted">Snapshot of current listings, students, and exchange activity</p>
+          </div>
+          <div class="actions no-print">
+            <button class="secondary" type="button" onclick="exportReportJson()">Export JSON Summary</button>
+            <button class="primary" type="button" onclick="window.print()">Print Report</button>
+          </div>
+        </div>
+
+        <div class="report-list">
+          <div class="report-item">Total Supply Listings: <b id="reportListings">0</b></div>
+          <div class="report-item">Available Items: <b id="reportAvailable">0</b></div>
+          <div class="report-item">Registered Students: <b id="reportStudents">0</b></div>
+          <div class="report-item">Pending Swap Requests: <b id="reportPending">0</b></div>
+        </div>
+
+        <p class="muted">
+          <strong>Team Members:</strong> Andarino Sabria, Busa Jolina, and Dempas Jenny.
+        </p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span><strong>CampusSwap</strong> — Student School Supply Exchange Platform</span>
+      <span>Team: Andarino Sabria &bull; Busa Jolina &bull; Dempas Jenny</span>
+    </footer>
+  </main>
+
+  <!-- Modal Form -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="modal-box">
+      <h2 id="formTitle">Add Record</h2>
+      <form id="recordForm">
+        <div id="formFields"></div>
+        <div class="actions">
+          <button type="submit" class="primary">Save Record</button>
+          <button type="button" class="danger" onclick="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Storage Keys
+    const KEYS = {
+      students: "cs_students",
+      listings: "cs_listings",
+      requests: "cs_requests"
+    };
+
+    // Seed Data for Immediate Demo & Testing
+    const SEED_STUDENTS = [
+      { id: "stu-1", name: "Sabria Andarino", studentId: "2023-00101", department: "BS Information Technology", contact: "0917-111-2233" },
+      { id: "stu-2", name: "Jolina Busa", studentId: "2023-00102", department: "BS Computer Science", contact: "0918-222-3344" },
+      { id: "stu-3", name: "Jenny Dempas", studentId: "2023-00103", department: "BS Civil Engineering", contact: "0919-333-4455" }
+    ];
+
+    const SEED_LISTINGS = [
+      {
+        id: "lst-1",
+        title: "Casio fx-991EX ClassWiz Scientific Calculator",
+        category: "Calculators & Electronics",
+        condition: "Like New",
+        exchangeType: "Item Swap",
+        desiredOrPrice: "Engineering Drafting Kit or Reviewer",
+        ownerId: "stu-3",
+        pickup: "Engineering Bldg Lobby",
+        status: "Available",
+        description: "Original calculator with hard slide cover. Fully working solar and battery."
+      },
+      {
+        id: "lst-2",
+        title: "Introduction to Algorithms & Data Structures Notes",
+        category: "Textbooks & Reviewers",
+        condition: "Good",
+        exchangeType: "Free Donation",
+        desiredOrPrice: "Free for CS/IT Students",
+        ownerId: "stu-2",
+        pickup: "Main Library 2nd Floor",
+        status: "Available",
+        description: "Printed reviewers and reference notes with clean pages and sample problems."
+      },
+      {
+        id: "lst-3",
+        title: "24-inch T-Square & Triangle Drafting Set",
+        category: "Art & Drafting Supplies",
+        condition: "Good",
+        exchangeType: "Low-Cost",
+        desiredOrPrice: "₱180 Student Price",
+        ownerId: "stu-3",
+        pickup: "Drafting Room 104",
+        status: "Reserved",
+        description: "Straight edges intact; ideal for technical drawing and architectural plates."
+      },
+      {
+        id: "lst-4",
+        title: "B5 Grid Notebooks (Pack of 3)",
+        category: "Notebooks & Stationery",
+        condition: "New",
+        exchangeType: "Item Swap",
+        desiredOrPrice: "Gel Pens or Highlighters",
+        ownerId: "stu-1",
+        pickup: "Student Center Grounds",
+        status: "Available",
+        description: "Unused grid notebooks suited for math problem sets and lecture notes."
+      }
+    ];
+
+    const SEED_REQUESTS = [
+      {
+        id: "req-1",
+        listingId: "lst-1",
+        requesterId: "stu-2",
+        offeredItem: "Database Systems Textbook",
+        note: "Can meet at Engineering Bldg Lobby after 2 PM.",
+        status: "Pending"
+      },
+      {
+        id: "req-2",
+        listingId: "lst-3",
+        requesterId: "stu-1",
+        offeredItem: "₱180 Cash Payment",
+        note: "Will pick up at Drafting Room 104 tomorrow morning.",
+        status: "Accepted"
+      }
+    ];
+
+    // Safe Storage Helpers
+    function load(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function save(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (err) {
+        showNotice("Unable to save changes to browser storage.", true);
+      }
+    }
+
+    function seedIfEmpty() {
+      if (localStorage.getItem(KEYS.students) === null) save(KEYS.students, SEED_STUDENTS);
+      if (localStorage.getItem(KEYS.listings) === null) save(KEYS.listings, SEED_LISTINGS);
+      if (localStorage.getItem(KEYS.requests) === null) save(KEYS.requests, SEED_REQUESTS);
+    }
+
+    function resetSeedData() {
+      save(KEYS.students, SEED_STUDENTS);
+      save(KEYS.listings, SEED_LISTINGS);
+      save(KEYS.requests, SEED_REQUESTS);
+      refresh();
+      showNotice("Sample CampusSwap data has been restored.");
+    }
+
+    // Application State
+    seedIfEmpty();
+    let students = load(KEYS.students, SEED_STUDENTS);
+    let listings = load(KEYS.listings, SEED_LISTINGS);
+    let requests = load(KEYS.requests, SEED_REQUESTS);
+    let currentType = "";
+    let editingId = null;
+
+    // Utilities
+    const uid = () => Date.now().toString(36) + "-" + Math.random().toString(16).slice(2, 6);
+    const safe = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+
+    document.getElementById("today").textContent = new Date().toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+
+    function showNotice(message, isError = false) {
+      const box = document.getElementById("notice");
+      const text = document.getElementById("noticeText");
+      text.textContent = message;
+      box.className = isError ? "notice error show" : "notice show";
+    }
+
+    function hideNotice() {
+      document.getElementById("notice").className = "notice";
+    }
+
+    function getCollection(type) {
+      if (type === "students") return students;
+      if (type === "listings") return listings;
+      return requests;
+    }
+
+    function setCollection(type, data) {
+      if (type === "students") students = data;
+      else if (type === "listings") listings = data;
+      else requests = data;
+      save(KEYS[type], data);
+    }
+
+    function studentName(id) {
+      return students.find((s) => s.id === id)?.name || "Unknown Student";
+    }
+
+    function listingTitle(id) {
+      return listings.find((l) => l.id === id)?.title || "Removed Supply";
+    }
+
+    // Sidebar Navigation
+    document.querySelectorAll(".nav").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.page).classList.add("active");
+        document.getElementById("pageTitle").textContent = btn.textContent.replace(/^[^\s]+\s/, "").trim();
+        refresh();
+      });
+    });
+
+    // Modal Form Builder (Create & Update)
+    function openForm(type, recordId = null) {
+      currentType = type;
+      editingId = recordId;
+      const collection = getCollection(type);
+      const record = recordId ? collection.find((x) => x.id === recordId) || {} : {};
+
+      const singular = type === "students" ? "Student" : type === "listings" ? "Listing" : "Swap Request";
+      document.getElementById("formTitle").textContent = (recordId ? "Edit " : "Add ") + singular;
+
+      const inputField = (name, label, inputType = "text", value = "", extra = "", required = true) =>
+        `<div><label>${label}</label><input name="${name}" type="${inputType}" value="${safe(value)}" ${extra} ${required ? "required" : ""}></div>`;
+
+      const selectField = (name, label, options, selectedValue) =>
+        `<div><label>${label}</label><select name="${name}">${options.map((opt) => {
+          const val = typeof opt === "object" ? opt.value : opt;
+          const lbl = typeof opt === "object" ? opt.label : opt;
+          return `<option value="${safe(val)}" ${selectedValue === val ? "selected" : ""}>${safe(lbl)}</option>`;
+        }).join("")}</select></div>`;
+
+      let fields = "";
+
+      if (type === "listings") {
+        fields = `
+          <div class="form-grid">
+            ${inputField("title", "Supply Title", "text", record.title, 'placeholder="e.g., Scientific Calculator"')}
+            ${selectField("category", "Category", [
+              "Calculators & Electronics",
+              "Textbooks & Reviewers",
+              "Art & Drafting Supplies",
+              "Laboratory Gear & Coats",
+              "Notebooks & Stationery"
+            ], record.category || "Calculators & Electronics")}
+            ${selectField("condition", "Condition", ["New", "Like New", "Good", "Fair"], record.condition || "Good")}
+            ${selectField("exchangeType", "Exchange Type", ["Item Swap", "Free Donation", "Low-Cost"], record.exchangeType || "Item Swap")}
+            ${inputField("desiredOrPrice", "Desired Item / Price", "text", record.desiredOrPrice, 'placeholder="e.g., Lab Coat or ₱150"')}
+            ${selectField("ownerId", "Owner (Student)", students.map((s) => ({ value: s.id, label: s.name })), record.ownerId || (students[0]?.id || ""))}
+            ${inputField("pickup", "Campus Pickup Spot", "text", record.pickup, 'placeholder="e.g., Main Library"')}
+            ${selectField("status", "Availability Status", ["Available", "Reserved", "Swapped"], record.status || "Available")}
+            <div class="full-col">
+              <label>Description</label>
+              <textarea name="description" required placeholder="Add item details, edition, or notes...">${safe(record.description)}</textarea>
+            </div>
+          </div>
+        `;
+      } else if (type === "students") {
+        fields = `
+          <div class="form-grid">
+            ${inputField("name", "Full Name", "text", record.name, 'placeholder="e.g., Maria Santos"')}
+            ${inputField("studentId", "Student ID", "text", record.studentId, 'placeholder="e.g., 2023-00104"')}
+            ${inputField("department", "Department / Course", "text", record.department, 'placeholder="e.g., BS Accountancy"')}
+            ${inputField("contact", "Contact Number", "tel", record.contact, 'placeholder="e.g., 0917-000-0000"')}
+          </div>
+        `;
+      } else {
+        fields = `
+          <div class="form-grid">
+            ${selectField("listingId", "Supply Item", listings.map((l) => ({ value: l.id, label: `${l.title} (${l.status})` })), record.listingId || (listings[0]?.id || ""))}
+            ${selectField("requesterId", "Requester (Student)", students.map((s) => ({ value: s.id, label: s.name })), record.requesterId || (students[0]?.id || ""))}
+            ${inputField("offeredItem", "Offered Item / Claim", "text", record.offeredItem, 'placeholder="e.g., Reviewer or Free Claim"')}
+            ${selectField("status", "Request Status", ["Pending", "Accepted", "Declined", "Completed"], record.status || "Pending")}
+            <div class="full-col">
+              <label>Message &amp; Meetup Note</label>
+              <textarea name="note" required placeholder="Propose a meetup time or exchange details...">${safe(record.note)}</textarea>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("formFields").innerHTML = fields;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeForm() {
+      document.getElementById("modal").classList.remove("open");
+      editingId = null;
+    }
+
+    // Save Create / Update Form
+    document.getElementById("recordForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(e.target).entries());
+      const collection = [...getCollection(currentType)];
+
+      if (editingId) {
+        const idx = collection.findIndex((item) => item.id === editingId);
+        if (idx !== -1) {
+          collection[idx] = { ...collection[idx], ...values };
+        }
+        setCollection(currentType, collection);
+        showNotice("Record updated successfully.");
+      } else {
+        collection.push({ id: uid(), ...values });
+        setCollection(currentType, collection);
+        showNotice("New record added successfully.");
+      }
+
+      closeForm();
+      refresh();
+    });
+
+    // Delete Record with Referential Integrity Check
+    function removeRecord(type, recordId) {
+      if (!confirm("Are you sure you want to delete this record?")) return;
+
+      if (type === "students") {
+        const hasListings = listings.some((l) => l.ownerId === recordId);
+        const hasRequests = requests.some((r) => r.requesterId === recordId);
+        if (hasListings || hasRequests) {
+          showNotice("Cannot delete student: they have existing supply listings or swap requests.", true);
+          return;
+        }
+        setCollection("students", students.filter((s) => s.id !== recordId));
+      } else if (type === "listings") {
+        setCollection("listings", listings.filter((l) => l.id !== recordId));
+        setCollection("requests", requests.filter((r) => r.listingId !== recordId));
+      } else {
+        setCollection("requests", requests.filter((r) => r.id !== recordId));
+      }
+
+      refresh();
+      showNotice("Record deleted.");
+    }
+
+    // Renderers
+    function renderListings() {
+      const search = (document.getElementById("listingSearch")?.value || "").toLowerCase().trim();
+      const cat = document.getElementById("categoryFilter")?.value || "";
+      const st = document.getElementById("statusFilter")?.value || "";
+
+      const filtered = listings.filter((item) => {
+        const matchesSearch = !search ||
+          item.title.toLowerCase().includes(search) ||
+          (item.description || "").toLowerCase().includes(search) ||
+          (item.pickup || "").toLowerCase().includes(search);
+        const matchesCat = !cat || item.category === cat;
+        const matchesStatus = !st || item.status === st;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      document.getElementById("listingRows").innerHTML = filtered.map((item) => {
+        const statusClass = item.status === "Reserved" ? "tag reserved" : item.status === "Swapped" ? "tag swapped" : "tag";
+        return `
+          <tr>
+            <td>
+              <strong>${safe(item.title)}</strong><br>
+              <span class="muted">${safe(item.category)}</span>
+            </td>
+            <td>
+              ${safe(item.condition)} &bull; <strong>${safe(item.exchangeType)}</strong><br>
+              <span class="muted">${safe(item.desiredOrPrice)}</span>
+            </td>
+            <td>
+              ${safe(studentName(item.ownerId))}<br>
+              <span class="muted">Pickup: ${safe(item.pickup)}</span>
+            </td>
+            <td><span class="${statusClass}">${safe(item.status)}</span></td>
+            <td>
+              <div class="actions">
+                <button class="edit" type="button" onclick="openForm('listings','${safe(item.id)}')">Edit</button>
+                <button class="danger" type="button" onclick="removeRecord('listings','${safe(item.id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || '<tr><td colspan="5" class="empty">No school supply listings match your filter.</td></tr>';
+    }
+
+    function renderStudents() {
+      const search = (document.getElementById("studentSearch")?.value || "").toLowerCase().trim();
+      const filtered = students.filter((stu) =>
+        !search ||
+        stu.name.toLowerCase().includes(search) ||
+        (stu.studentId || "").toLowerCase().includes(search) ||
+        (stu.department || "").toLowerCase().includes(search)
+      );
+
+      document.getElementById("studentRows").innerHTML = filtered.map((stu) => `
+        <tr>
+          <td>
+            <strong>${safe(stu.name)}</strong><br>
+            <span class="muted">ID: ${safe(stu.studentId)}</span>
+          </td>
+          <td>${safe(stu.department)}</td>
+          <td>${safe(stu.contact)}</td>
+          <td>
+            <div class="actions">
+              <button class="edit" type="button" onclick="openForm('students','${safe(stu.id)}')">Edit</button>
+              <button class="danger" type="button" onclick="removeRecord('students','${safe(stu.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="4" class="empty">No students found.</td></tr>';
+    }
+
+    function renderRequests() {
+      document.getElementById("requestRows").innerHTML = requests.map((req) => {
+        const st = (req.status || "Pending").toLowerCase();
+        const tagClass = st === "accepted" || st === "completed" ? "tag accepted" : st === "declined" ? "tag declined" : "tag reserved";
+        return `
+          <tr>
+            <td><strong>${safe(listingTitle(req.listingId))}</strong></td>
+            <td>${safe(studentName(req.requesterId))}</td>
+            <td>
+              <strong>Offer:</strong> ${safe(req.offeredItem)}<br>
+              <span class="muted">${safe(req.note)}</span>
+            </td>
+            <td><span class="${tagClass}">${safe(req.status)}</span></td>
+            <td>
+              <div class="actions">
+                <button class="edit" type="button" onclick="openForm('requests','${safe(req.id)}')">Edit</button>
+                <button class="danger" type="button" onclick="removeRecord('requests','${safe(req.id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || '<tr><td colspan="5" class="empty">No swap requests recorded yet.</td></tr>';
+    }
+
+    function exportReportJson() {
+      const payload = {
+        platform: "CampusSwap",
+        team: ["Andarino Sabria", "Busa Jolina", "Dempas Jenny"],
+        generatedAt: new Date().toISOString(),
+        summary: {
+          totalListings: listings.length,
+          availableListings: listings.filter((l) => l.status === "Available").length,
+          totalStudents: students.length,
+          totalRequests: requests.length,
+          pendingRequests: requests.filter((r) => r.status === "Pending").length
+        },
+        listings,
+        students,
+        requests
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CampusSwap_Summary_Report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotice("Exported CampusSwap_Summary_Report.json");
+    }
+
+    function refresh() {
+      students = load(KEYS.students, []);
+      listings = load(KEYS.listings, []);
+      requests = load(KEYS.requests, []);
+
+      const pending = requests.filter((r) => r.status === "Pending").length;
+      const available = listings.filter((l) => l.status === "Available").length;
+
+      document.getElementById("listingCount").textContent = listings.length;
+      document.getElementById("studentCount").textContent = students.length;
+      document.getElementById("requestCount").textContent = requests.length;
+      document.getElementById("pendingCount").textContent = pending;
+
+      document.getElementById("reportListings").textContent = listings.length;
+      document.getElementById("reportAvailable").textContent = available;
+      document.getElementById("reportStudents").textContent = students.length;
+      document.getElementById("reportPending").textContent = pending;
+
+      renderListings();
+      renderStudents();
+      renderRequests();
+
+      document.getElementById("recentRequests").innerHTML = requests.slice(-5).reverse().map((req) => {
+        const st = (req.status || "Pending").toLowerCase();
+        const tagClass = st === "accepted" || st === "completed" ? "tag accepted" : st === "declined" ? "tag declined" : "tag reserved";
+        return `
+          <tr>
+            <td><strong>${safe(listingTitle(req.listingId))}</strong></td>
+            <td>${safe(studentName(req.requesterId))}</td>
+            <td>${safe(req.offeredItem)}</td>
+            <td><span class="${tagClass}">${safe(req.status)}</span></td>
+          </tr>
+        `;
+      }).join("") || '<tr><td colspan="4" class="empty">No recent swap requests.</td></tr>';
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
